@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">{{ title }}</h1>
+  </div>
+  <div class="rounded-2xl border bg-white p-6 shadow-xl" style="border-color: var(--pos-border);">
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="name" class="block text-sm font-semibold" style="color: var(--pos-heading);">Item name *</label>
+        <input type="text" id="name" name="name" value="{{ item.name|default:'' }}" required class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">
+      </div>
+      <div>
+        <label for="price" class="block text-sm font-semibold" style="color: var(--pos-heading);">Price (KES) *</label>
+        <input type="number" id="price" name="price" step="0.01" min="0" value="{{ item.price|default:'0' }}" required class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">
+      </div>
+      <div>
+        <label for="menu_discount_percent" class="block text-sm font-semibold" style="color: var(--pos-heading);">Discount % (optional)</label>
+        <input type="number" id="menu_discount_percent" name="menu_discount_percent" step="0.01" min="0" max="100" value="{{ item.menu_discount_percent|default:'0' }}" class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);" placeholder="e.g. 10">
+      </div>
+      <div>
+        <label for="image" class="block text-sm font-semibold" style="color: var(--pos-heading);">Photo (optional)</label>
+        {% if item.image %}<p class="mt-1 text-sm text-slate-500">Current: <img src="{{ item.image.url }}" alt="{{ item.name }}" class="inline h-16 object-contain"></p>{% endif %}
+        <input type="file" id="image" name="image" accept="image/*" class="mt-1 w-full rounded-xl border px-4 py-2" style="border-color: var(--pos-border);">
+      </div>
+      <div>
+        <label for="category" class="block text-sm font-semibold" style="color: var(--pos-heading);">Category (optional)</label>
+        <select id="category" name="category" class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">
+          <option value="">— None —</option>
+          {% for c in categories %}
+          <option value="{{ c.id }}" {% if item.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="order" class="block text-sm font-semibold" style="color: var(--pos-heading);">Order (display order)</label>
+        <input type="number" id="order" name="order" min="0" value="{{ item.order|default:0 }}" class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">
+      </div>
+      <div>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="is_published" {% if not item or item.is_published %}checked{% endif %} class="rounded border-stone-300">
+          <span class="text-sm font-semibold" style="color: var(--pos-heading);">Published (show on customer menu)</span>
+        </label>
+      </div>
+      <div class="flex gap-3 pt-4">
+        <button type="submit" class="rounded-xl px-6 py-2.5 font-semibold text-white shadow-lg hover:opacity-95" style="background: var(--pos-accent);">Save</button>
+        <a href="{% url 'core:menu_item_list' %}" class="rounded-xl border px-4 py-2.5 font-semibold hover:bg-slate-50" style="border-color: var(--pos-border); color: var(--pos-heading);">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "sales/menu/base_menu.html" %}
+{% block title %}Payment successful{% endblock %}
+{% block content %}
+<div class="rounded-2xl border border-[var(--menu-border)] bg-[var(--menu-card)] p-6 text-center shadow-lg sm:p-8">
+  <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--menu-success)]/20 text-3xl text-[var(--menu-success)]">✓</div>
+  <h1 class="mb-2 text-2xl font-bold text-[var(--menu-heading)]">Payment successful</h1>
+  <p class="mb-6 text-[var(--menu-muted)]">Thank you. Order <strong>{{ order.order_number }}</strong> has been paid.</p>
+  <div class="flex flex-wrap justify-center gap-4">
+    <a href="{% url 'menu:menu_receipt' order.id %}" target="_blank" class="inline-flex items-center gap-2 rounded-xl bg-[var(--menu-accent)] px-6 py-3 font-semibold text-white shadow-lg hover:opacity-95">Print / save receipt</a>
+    <a href="{% url 'menu:menu_confirm' order.id %}" class="rounded-xl border border-[var(--menu-border)] px-4 py-3 font-medium text-[var(--menu-heading)] hover:bg-[var(--menu-card-hover)]">Back to order</a>
+  </div>
+</div>
+{% endblock %}

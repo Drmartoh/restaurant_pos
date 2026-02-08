@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="app-card rounded-2xl border-2 p-4 shadow-xl sm:p-6" style="border-color: var(--pos-border);">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Customer orders</h1>
+    <div class="flex gap-2">
+      <a href="{% url 'menu:menu_qr' %}" class="rounded-xl border-2 px-4 py-2 text-sm font-medium transition hover:opacity-90" style="border-color: var(--pos-accent); color: var(--pos-accent);">Menu link / QR</a>
+      <a href="{% url 'sales:pos' %}" class="rounded-xl px-4 py-2 text-sm font-medium text-white transition hover:opacity-95" style="background: var(--pos-accent);">POS</a>
+    </div>
+  </div>
+  <div class="mb-4 flex flex-wrap gap-2">
+    <a href="{% url 'sales:order_list' %}" class="rounded-lg px-3 py-1.5 text-sm font-medium transition {% if not status_filter %}opacity-100{% else %}opacity-70 hover:opacity-100{% endif %}" style="background: var(--pos-border); color: var(--pos-heading);">All</a>
+    {% for value, label in order_status_choices %}
+    <a href="{% url 'sales:order_list' %}?status={{ value }}" class="rounded-lg px-3 py-1.5 text-sm font-medium transition {% if status_filter == value %}opacity-100{% else %}opacity-70 hover:opacity-100{% endif %}" style="background: var(--pos-border); color: var(--pos-heading);">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="overflow-x-auto">
+    <table class="app-table w-full text-left text-sm">
+      <thead>
+        <tr class="border-b">
+          <th class="pb-2 font-medium">Order</th>
+          <th class="pb-2 font-medium">Customer</th>
+          <th class="pb-2 font-medium">Table</th>
+          <th class="pb-2 font-medium">Total</th>
+          <th class="pb-2 font-medium">TAT</th>
+          <th class="pb-2 font-medium">Waiter</th>
+          <th class="pb-2 font-medium">Status</th>
+          <th class="pb-2 font-medium">Date</th>
+          <th class="pb-2 font-medium"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr class="border-b">
+          <td class="py-3 font-medium">{{ order.order_number }}</td>
+          <td class="py-3">{{ order.customer_name }}</td>
+          <td class="py-3">{{ order.table_number|default:"—" }}</td>
+          <td class="py-3">{{ order.total }}</td>
+          <td class="py-3">{{ order.tat_expected_minutes }} min</td>
+          <td class="py-3">{{ order.waiter.get_full_name|default:order.waiter.username|default:"—" }}</td>
+          <td class="py-3"><span class="rounded-full px-2 py-0.5 text-xs font-medium" style="background: var(--pos-border); color: var(--pos-heading);">{{ order.get_status_display }}</span></td>
+          <td class="py-3" style="color: var(--pos-text-muted);">{{ order.created_at|date:"d M H:i" }}</td>
+          <td class="py-3"><a href="{% url 'sales:order_detail' order.id %}" class="app-link font-semibold">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="py-8 text-center" style="color: var(--pos-text-muted);">No orders.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

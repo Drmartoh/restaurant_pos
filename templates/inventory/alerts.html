@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Low stock{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Low stock alerts</h1>
+    <p class="mt-1 text-sm text-muted">Items at or below minimum stock level</p>
+  </div>
+  <a href="{% url 'inventory:dashboard' %}" class="inline-flex items-center rounded-lg border-2 px-4 py-2 text-sm font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">← Dashboard</a>
+</div>
+<div class="app-card overflow-hidden rounded-2xl border-2 shadow-xl" style="border-color: var(--pos-border);">
+  <div class="overflow-x-auto">
+    <table class="app-table min-w-full">
+      <thead style="background: var(--pos-input-bg);">
+        <tr class="border-b" style="border-color: var(--pos-border);">
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Product</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">SKU</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Current</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Minimum</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y" style="border-color: var(--pos-border);">
+        {% for variant, balance, min_stock in alerts %}
+        <tr class="transition">
+          <td class="whitespace-nowrap px-4 py-3 font-medium" style="color: var(--pos-text);">{{ variant.product.name }}{% if variant.name %} – {{ variant.name }}{% endif %}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm font-medium" style="color: var(--pos-text-muted);">{{ variant.sku }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right font-semibold" style="color: var(--pos-accent);">{{ balance }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right" style="color: var(--pos-text-muted);">{{ min_stock }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="px-4 py-12 text-center text-muted">No low-stock alerts. All items are above minimum.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

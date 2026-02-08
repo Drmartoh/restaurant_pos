@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">{{ product.name }}</h1>
+    {% if product.description %}
+    <p class="mt-2" style="color: var(--pos-text-muted);">{{ product.description }}</p>
+    {% endif %}
+    <p class="mt-2 text-sm" style="color: var(--pos-text-muted);">Category: {{ product.category.name|default:"—" }} · Min stock: {{ product.minimum_stock }}</p>
+  </div>
+  {% if user.is_admin %}
+  <div class="flex gap-2">
+    <a href="{% url 'products:edit' product.pk %}" class="inline-flex rounded-xl border-2 px-4 py-2 font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">Edit product</a>
+    <a href="{% url 'products:delete' product.pk %}" class="inline-flex rounded-xl px-4 py-2 font-semibold transition hover:opacity-90" style="background: rgba(220,38,38,0.15); color: var(--pos-danger);">Delete product</a>
+    <a href="{% url 'products:variant_create' product.pk %}" class="inline-flex rounded-xl px-4 py-2 font-semibold text-white transition hover:opacity-95" style="background: var(--pos-accent);">Add variant</a>
+  </div>
+  {% endif %}
+</div>
+<div class="app-card rounded-2xl border-2 p-6 shadow-xl" style="border-color: var(--pos-border);">
+  <h2 class="mb-4 text-lg font-bold" style="color: var(--pos-heading);">Variants</h2>
+  <ul class="space-y-3">
+    {% for v in product.variants.all %}
+    <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 p-4 transition hover:opacity-95" style="border-color: var(--pos-border); background: var(--pos-input-bg);">
+      <div>
+        <span class="font-semibold" style="color: var(--pos-text);">{{ v.name|default:v.sku }}</span>
+        <span class="ml-2 text-sm" style="color: var(--pos-text-muted);">SKU: {{ v.sku }}{% if v.barcode %} · Barcode: {{ v.barcode }}{% endif %}</span>
+        <span class="ml-2 font-bold" style="color: var(--pos-accent);">{{ v.price }}</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'inventory:variant_stock' v.id %}" class="inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold transition hover:opacity-90" style="background: var(--pos-border); color: var(--pos-heading);">View stock</a>
+        {% if user.is_admin %}
+        <a href="{% url 'products:variant_edit' v.id %}" class="inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold transition hover:opacity-90" style="background: var(--pos-input-bg); color: var(--pos-text); border: 1px solid var(--pos-border);">Edit</a>
+        <a href="{% url 'products:variant_delete' v.id %}" class="inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold transition hover:opacity-90" style="background: rgba(220,38,38,0.15); color: var(--pos-danger);">Delete</a>
+        {% endif %}
+      </div>
+    </li>
+    {% empty %}
+    <li class="rounded-xl py-6 text-center" style="background: var(--pos-border); color: var(--pos-heading);">
+      No variants yet.{% if user.is_admin %} <a href="{% url 'products:variant_create' product.pk %}" class="app-link font-semibold">Add a variant</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+<div class="mt-4 flex flex-wrap gap-2">
+  <a href="{% url 'products:list' %}" class="inline-flex items-center rounded-lg border-2 px-4 py-2 text-sm font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">← Back to products</a>
+</div>
+{% endblock %}

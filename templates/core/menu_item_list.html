@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}Quick Menu{% endblock %}
+{% block content %}
+<div class="app-card rounded-2xl border-2 p-4 shadow-xl sm:p-6" style="border-color: var(--pos-border);">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Quick Menu</h1>
+    <a href="{% url 'core:menu_item_create' %}" class="rounded-xl px-4 py-2 font-medium text-white shadow-lg hover:opacity-95" style="background: var(--pos-accent);">Add menu item</a>
+  </div>
+  <p class="mb-4 text-sm text-muted">Items here are shown on the customer menu (<a href="{% url 'menu:menu' %}" target="_blank" class="app-link underline">View menu</a>). Add name, price, optional discount and photo.</p>
+  <div class="overflow-x-auto">
+    <table class="app-table w-full text-left text-sm">
+      <thead>
+        <tr class="border-b" style="border-color: var(--pos-border); color: var(--pos-text-muted);">
+          <th class="pb-2 font-medium">Image</th>
+          <th class="pb-2 font-medium">Name</th>
+          <th class="pb-2 font-medium">Category</th>
+          <th class="pb-2 font-medium">Price</th>
+          <th class="pb-2 font-medium">Discount</th>
+          <th class="pb-2 font-medium">Published</th>
+          <th class="pb-2 font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr class="border-b" style="border-color: var(--pos-border);">
+          <td class="py-3">
+            {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" class="h-12 w-12 rounded object-cover">{% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td class="py-3 font-medium">{{ item.name }}</td>
+          <td class="py-3">{{ item.category.name|default:"—" }}</td>
+          <td class="py-3">{{ item.price|currency_kes }}</td>
+          <td class="py-3">{% if item.menu_discount_percent %}{{ item.menu_discount_percent }}%{% else %}—{% endif %}</td>
+          <td class="py-3">{% if item.is_published %}<span style="color: var(--pos-success);">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+          <td class="py-3">
+            <a href="{% url 'core:menu_item_edit' item.pk %}" class="app-link font-medium underline">Edit</a>
+            <a href="{% url 'core:menu_item_delete' item.pk %}" class="ml-2 font-medium underline" style="color: var(--pos-danger);">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="py-8 text-center text-muted">No menu items yet. <a href="{% url 'core:menu_item_create' %}" class="app-link underline">Add one</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

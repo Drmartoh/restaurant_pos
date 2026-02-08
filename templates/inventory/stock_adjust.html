@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Adjust stock{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Adjust stock</h1>
+    <p class="mt-1 text-sm text-muted">Add or subtract quantity (e.g. count correction)</p>
+  </div>
+  <div class="app-card rounded-2xl border-2 p-6 shadow-xl" style="border-color: var(--pos-border);">
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="block text-sm font-semibold" style="color: var(--pos-heading);">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="mt-1 text-xs text-muted">{{ field.help_text }}</p>{% endif %}
+        {% if field.errors %}<p class="mt-1 text-sm" style="color: var(--pos-danger);">{{ field.errors.0 }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="rounded-xl px-4 py-2.5 font-semibold text-white transition hover:opacity-95" style="background: var(--pos-accent);">Apply adjustment</button>
+        <a href="{% url 'inventory:dashboard' %}" class="rounded-xl border-2 px-4 py-2.5 font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

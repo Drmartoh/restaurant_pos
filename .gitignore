@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.py[cod]
+*.sqlite3
+/staticfiles/
+/media/
+*.egg-info/
+.venv/
+venv/
+node_modules/
+static/css/dist.css

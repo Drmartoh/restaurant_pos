@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="app-card rounded-2xl border-2 p-4 shadow-xl sm:p-6" style="border-color: var(--pos-border);">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Notifications</h1>
+    {% if notifications %}
+    <form method="post" action="{% url 'core:mark_all_notifications_read' %}" class="inline">
+      {% csrf_token %}
+      <button type="submit" class="rounded-xl px-4 py-2 text-sm font-medium transition hover:opacity-90" style="background: var(--pos-border); color: var(--pos-heading);">Mark all as read</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="mb-4 text-sm" style="color: var(--pos-text-muted);">Every sale, order, login, settings change, and menu change notifies you here.</p>
+  <ul class="space-y-2">
+    {% for n in notifications %}
+    <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 transition" style="border-color: var(--pos-border); background: var(--pos-input-bg); {% if not n.read %}border-left-width: 4px; border-left-color: var(--pos-accent);{% endif %}">
+      <div class="min-w-0 flex-1">
+        <span class="block font-medium" style="color: var(--pos-text);">{{ n.message }}</span>
+        <span class="mt-0.5 block text-xs" style="color: var(--pos-text-muted);">{{ n.created_at|date:"d M Y H:i" }} · {{ n.action_type }}</span>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        {% if n.link %}
+        <a href="{{ n.link }}" class="app-link rounded-lg px-3 py-1.5 text-sm font-semibold">View</a>
+        {% endif %}
+        {% if not n.read %}
+        <form method="post" action="{% url 'core:mark_notification_read' n.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="rounded-lg px-3 py-1.5 text-sm font-medium transition hover:opacity-90" style="background: var(--pos-accent); color: white;">Mark read</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% empty %}
+    <li class="rounded-xl py-10 text-center" style="background: var(--pos-border); color: var(--pos-heading);">No notifications yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

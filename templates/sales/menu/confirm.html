@@ -1,0 +1,46 @@
+{% extends "sales/menu/base_menu.html" %}
+{% block title %}Order confirmed{% endblock %}
+{% block content %}
+<div class="rounded-2xl border border-[var(--menu-border)] bg-[var(--menu-card)] p-5 shadow-lg sm:p-6">
+  <h1 class="mb-2 text-2xl font-bold text-[var(--menu-heading)]">Order confirmed</h1>
+  <p class="mb-6 text-[var(--menu-muted)]">Order number: <strong>{{ order.order_number }}</strong></p>
+  <div class="space-y-2 rounded-xl bg-[var(--menu-bg)] p-4">
+    <p><span class="text-[var(--menu-muted)]">Total amount:</span> <strong class="text-[var(--menu-accent)]">{{ order.total }}</strong></p>
+    <p><span class="text-[var(--menu-muted)]">Estimated time to be served (TAT):</span> <strong>{{ order.tat_expected_minutes }} min</strong></p>
+    {% if order.waiter %}
+    <p><span class="text-[var(--menu-muted)]">Served by:</span> <strong>{{ order.waiter.get_full_name|default:order.waiter.username }}</strong></p>
+    {% endif %}
+  </div>
+  <div class="mt-6 flex flex-wrap gap-4">
+    {% if order.sale_id %}
+    <span class="rounded-xl bg-[var(--menu-success)]/20 px-4 py-2 font-medium text-[var(--menu-success)]">Paid</span>
+    <a href="{% url 'menu:menu_receipt' order.id %}" target="_blank" class="rounded-xl bg-[var(--menu-accent)] px-4 py-2 font-medium text-white hover:opacity-95">Print / save receipt</a>
+    {% else %}
+    <a href="{% url 'menu:menu_pay' order.id %}" class="rounded-xl bg-[var(--menu-accent)] px-5 py-2.5 font-semibold text-white shadow-lg hover:opacity-95">Pay now (Cash, M-Pesa, Card, STK)</a>
+    <a href="{% url 'menu:menu_receipt' order.id %}" target="_blank" class="rounded-xl border border-[var(--menu-border)] px-4 py-2 font-medium text-[var(--menu-heading)] hover:bg-[var(--menu-card-hover)]">Print / save receipt</a>
+    {% endif %}
+  </div>
+  <section class="mt-8 border-t border-[var(--menu-border)] pt-6">
+    <h2 class="mb-3 font-semibold text-[var(--menu-heading)]">Leave feedback</h2>
+    <form method="post" action="{% url 'menu:menu_feedback' order.id %}">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="block text-sm font-medium text-[var(--menu-heading)]">Rating (1–5)</label>
+        <select name="rating" class="mt-1 rounded-xl border border-[var(--menu-border)] bg-[var(--menu-bg)] px-3 py-2 text-[var(--menu-heading)] focus:border-[var(--menu-accent)]">
+          <option value="">—</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="block text-sm font-medium text-[var(--menu-heading)]">Comment (optional)</label>
+        <textarea name="feedback_comment" rows="2" class="mt-1 w-full rounded-xl border border-[var(--menu-border)] bg-[var(--menu-bg)] px-3 py-2 text-[var(--menu-heading)] placeholder-[var(--menu-muted)] focus:border-[var(--menu-accent)]" placeholder="How was your experience?"></textarea>
+      </div>
+      <button type="submit" class="rounded-xl bg-[var(--menu-heading)] px-4 py-2 font-medium text-white hover:opacity-90">Submit feedback</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "sales/menu/base_menu.html" %}
+{% block title %}Menu link & QR{% endblock %}
+{% block content %}
+<div class="rounded-2xl border border-[var(--menu-border)] bg-[var(--menu-card)] p-5 shadow-lg sm:p-6">
+  <h1 class="mb-6 text-2xl font-bold text-[var(--menu-heading)]">Customer menu link</h1>
+  <p class="mb-4 text-[var(--menu-muted)]">Share this link or QR code with customers so they can browse the menu and place orders from their phone.</p>
+  <div class="mb-4 rounded-xl border p-4" style="border-color: var(--menu-border); background: var(--menu-bg);">
+    <label class="block text-sm font-medium text-[var(--menu-muted)]">Menu URL</label>
+    <input type="text" readonly value="{{ menu_url }}" id="menu-url" class="mt-1 w-full rounded-lg border bg-white px-3 py-2" style="border-color: var(--menu-border); color: var(--menu-heading);">
+    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('menu-url').value); this.textContent='Copied!';" class="mt-2 rounded-lg px-3 py-1.5 text-sm font-medium text-white hover:opacity-95" style="background: var(--menu-accent);">Copy link</button>
+  </div>
+  <div class="flex flex-col items-center justify-center rounded-xl border p-6" style="border-color: var(--menu-border); background: var(--menu-bg);">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ menu_url|urlencode }}" alt="QR code for menu" width="200" height="200" class="rounded-lg">
+    <p class="mt-4 text-sm text-[var(--menu-muted)]">Scan to open menu</p>
+    <a href="{{ menu_url }}" target="_blank" class="mt-2 font-medium hover:underline" style="color: var(--menu-accent);">Open menu →</a>
+  </div>
+</div>
+{% endblock %}

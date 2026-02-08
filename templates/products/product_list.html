@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Products</h1>
+  {% if user.is_admin %}
+  <div class="flex gap-2">
+    <a href="{% url 'products:category_list' %}" class="inline-flex rounded-xl border-2 px-4 py-2.5 font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">Categories</a>
+    <a href="{% url 'products:create' %}" class="inline-flex rounded-xl px-4 py-2.5 font-semibold text-white shadow-lg transition hover:opacity-95" style="background: var(--pos-accent);">Add product</a>
+  </div>
+  {% endif %}
+</div>
+<div class="app-card overflow-hidden rounded-2xl border-2 shadow-xl" style="border-color: var(--pos-border);">
+  <div class="overflow-x-auto">
+    <table class="app-table min-w-full">
+      <thead style="background: var(--pos-input-bg);">
+        <tr class="border-b" style="border-color: var(--pos-border);">
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Product</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Category</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">SKU</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Price</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y" style="border-color: var(--pos-border);">
+        {% for p in products %}
+        {% for v in p.variants.all %}
+        <tr class="transition app-table" style="{% if not p.is_active %}opacity: 0.85;{% endif %}">
+          <td class="whitespace-nowrap px-4 py-3">
+            <a href="{% url 'products:detail' p.pk %}" class="app-link font-semibold">{{ p.name }}{% if v.name %} {{ v.name }}{% endif %}</a>
+            {% if user.is_admin and not p.is_active %}<span class="ml-1 text-xs" style="color: var(--pos-text-muted);">(Inactive)</span>{% endif %}
+          </td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm" style="color: var(--pos-text-muted);">{{ p.category.name|default:"—" }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm font-medium">{{ v.sku }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right font-semibold" style="color: var(--pos-accent);">{{ v.price }}</td>
+        </tr>
+        {% empty %}
+        <tr class="transition" style="{% if not p.is_active %}opacity: 0.85;{% endif %}">
+          <td class="whitespace-nowrap px-4 py-3">
+            <a href="{% url 'products:detail' p.pk %}" class="app-link font-semibold">{{ p.name }}</a>
+            {% if user.is_admin and not p.is_active %}<span class="ml-1 text-xs" style="color: var(--pos-text-muted);">(Inactive)</span>{% endif %}
+          </td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm" style="color: var(--pos-text-muted);">{{ p.category.name|default:"—" }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm" style="color: var(--pos-text-muted);">—</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right" style="color: var(--pos-text-muted);">—</td>
+        </tr>
+        {% endfor %}
+        {% empty %}
+        <tr>
+          <td colspan="4" class="px-4 py-12 text-center" style="color: var(--pos-text-muted);">No products yet.{% if user.is_admin %} <a href="{% url 'products:create' %}" class="app-link font-semibold">Add a product</a> or <a href="{% url 'products:category_list' %}" class="app-link font-semibold">add a category</a> first.{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

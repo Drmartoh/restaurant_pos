@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block extra_head %}
+<style>
+  .login-page {
+    margin: -1.5rem -1rem -2rem;
+    padding: 2rem 1rem 3rem;
+    min-height: calc(100vh - 2rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0e7490 0%, #06b6d4 40%, #22d3ee 70%, #67e8f9 100%);
+  }
+  [data-theme="dark"] .login-page {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 35%, #0e7490 70%, #164e63 100%);
+  }
+  .login-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.08) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 45%),
+                      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .login-card {
+    position: relative;
+    width: 100%;
+    max-width: 28rem;
+    border-radius: 1.5rem;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.1);
+    background: var(--pos-card);
+    color: var(--pos-text);
+    border: 1px solid var(--pos-border);
+  }
+  [data-theme="dark"] .login-card {
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .login-theme-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: none;
+    background: var(--pos-input-bg);
+    color: var(--pos-text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .login-theme-btn:hover { transform: scale(1.08); background: var(--pos-border); }
+  .login-input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 2px solid var(--pos-border);
+    background: var(--pos-input-bg);
+    color: var(--pos-text);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .login-input::placeholder { color: var(--pos-text-muted); }
+  .login-input:focus {
+    outline: none;
+    border-color: var(--pos-accent);
+    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.2);
+  }
+  .login-btn {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 0.75rem;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #0891b2, #06b6d4);
+    color: white;
+    box-shadow: 0 4px 14px 0 rgba(8, 145, 178, 0.4);
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .login-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px 0 rgba(8, 145, 178, 0.5);
+  }
+  .login-btn:active { transform: translateY(0); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="login-page">
+  <div class="login-card">
+    <button type="button" id="login-theme-toggle" class="login-theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span id="login-icon-light">🌙</span>
+      <span id="login-icon-dark" class="hidden">☀️</span>
+    </button>
+    <div class="mb-8 text-center">
+      <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl text-4xl shadow-lg" style="background: linear-gradient(135deg, var(--pos-accent), var(--pos-accent-bright));">🛒</div>
+      <h1 class="mt-5 text-2xl font-extrabold tracking-tight" style="color: var(--pos-heading);">Welcome back</h1>
+      <p class="mt-2 text-sm font-medium text-muted" style="color: var(--pos-text-muted);">Sign in to your Restaurant POS</p>
+    </div>
+    <form method="post" action="{% url 'accounts:login' %}" class="space-y-5">
+      {% csrf_token %}
+      <div>
+        <label for="id_username" class="block text-sm font-semibold mb-1.5" style="color: var(--pos-text);">Username</label>
+        <input type="text" name="username" id="id_username" required autofocus
+               class="login-input" placeholder="Enter your username">
+      </div>
+      <div>
+        <label for="id_password" class="block text-sm font-semibold mb-1.5" style="color: var(--pos-text);">Password</label>
+        <input type="password" name="password" id="id_password" required
+               class="login-input" placeholder="Enter your password">
+      </div>
+      {% if form.non_field_errors %}
+      <div class="rounded-xl px-4 py-3 text-sm font-medium" style="background: rgba(220, 38, 38, 0.15); color: var(--pos-danger);">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <button type="submit" class="login-btn">Sign in</button>
+      <input type="hidden" name="next" value="{{ next }}">
+    </form>
+  </div>
+</div>
+<script>
+  (function() {
+    var html = document.documentElement;
+    var btn = document.getElementById('login-theme-toggle');
+    var iconLight = document.getElementById('login-icon-light');
+    var iconDark = document.getElementById('login-icon-dark');
+    if (!btn) return;
+    function updateIcon() {
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (iconLight) iconLight.classList.toggle('hidden', isDark);
+      if (iconDark) iconDark.classList.toggle('hidden', !isDark);
+    }
+    updateIcon();
+    btn.addEventListener('click', function() {
+      var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('pos-theme', next);
+      updateIcon();
+    });
+  })();
+</script>
+{% endblock %}

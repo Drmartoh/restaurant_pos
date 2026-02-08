@@ -1,0 +1,78 @@
+{% extends "sales/menu/base_menu.html" %}
+{% load core_extras %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<div class="rounded-2xl border-2 p-5 shadow-xl sm:p-6" style="border-color: var(--menu-border); background: var(--menu-card);">
+  <h1 class="mb-6 text-2xl font-bold" style="color: var(--menu-heading);">Our Menu</h1>
+  {% for category, items in category_list %}
+  <section class="mb-8">
+    <h2 class="mb-4 border-b-2 pb-2 text-lg font-semibold" style="border-color: var(--menu-gold); color: var(--menu-heading);">{{ category.name }}</h2>
+    <div class="grid gap-6 sm:grid-cols-2">
+      {% for item in items %}
+      <div class="overflow-hidden rounded-xl border-2 shadow-md transition hover:shadow-lg" style="border-color: var(--menu-border); background: var(--menu-bg);">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.name }}" class="h-40 w-full object-cover">
+        {% endif %}
+        <div class="p-4">
+          <h3 class="font-semibold" style="color: var(--menu-heading);">{{ item.name }}</h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {% if item.variant_id %}
+            {% with discount_pct=item.menu_discount_percent|default:0 %}
+            {% if discount_pct and discount_pct > 0 %}
+            <form method="post" action="{% url 'menu:menu_cart_add' %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="variant_id" value="{{ item.variant_id }}">
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="rounded-xl border-2 px-4 py-2.5 text-sm font-medium text-white shadow transition hover:opacity-95" style="border-color: var(--menu-red); background: var(--menu-accent);">
+                <span class="line-through opacity-80">{{ item.price|currency_kes }}</span> {{ item.price|discount_price:discount_pct|currency_kes }} ({{ discount_pct }}% off)
+              </button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'menu:menu_cart_add' %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="variant_id" value="{{ item.variant_id }}">
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="rounded-xl border-2 px-4 py-2.5 text-sm font-medium text-white shadow transition hover:opacity-95" style="border-color: var(--menu-accent); background: var(--menu-accent);">{{ item.price|currency_kes }} — Add</button>
+            </form>
+            {% endif %}
+            {% endwith %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  {% for item in uncategorized %}
+  <div class="mb-4 overflow-hidden rounded-xl border-2 p-4 shadow-md" style="border-color: var(--menu-border); background: var(--menu-bg);">
+    {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" class="mb-3 h-32 w-full object-cover rounded-lg">{% endif %}
+    <h3 class="font-semibold" style="color: var(--menu-heading);">{{ item.name }}</h3>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {% if item.variant_id %}
+      {% with discount_pct=item.menu_discount_percent|default:0 %}
+      {% if discount_pct and discount_pct > 0 %}
+      <form method="post" action="{% url 'menu:menu_cart_add' %}" class="inline">
+        {% csrf_token %}
+        <input type="hidden" name="variant_id" value="{{ item.variant_id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="rounded-xl border-2 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-95" style="border-color: var(--menu-accent); background: var(--menu-accent);"><span class="line-through">{{ item.price|currency_kes }}</span> {{ item.price|discount_price:discount_pct|currency_kes }} ({{ discount_pct }}% off)</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'menu:menu_cart_add' %}" class="inline">
+        {% csrf_token %}
+        <input type="hidden" name="variant_id" value="{{ item.variant_id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="rounded-xl border-2 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-95" style="border-color: var(--menu-accent); background: var(--menu-accent);">{{ item.price|currency_kes }} — Add</button>
+      </form>
+      {% endif %}
+      {% endwith %}
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% if not category_list and not uncategorized %}
+  <p style="color: var(--menu-muted);">No menu items yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

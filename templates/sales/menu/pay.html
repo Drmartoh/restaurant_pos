@@ -1,0 +1,33 @@
+{% extends "sales/menu/base_menu.html" %}
+{% block title %}Pay for order{% endblock %}
+{% block content %}
+<div class="rounded-2xl border border-[var(--menu-border)] bg-[var(--menu-card)] p-5 shadow-lg sm:p-6">
+  <h1 class="mb-2 text-2xl font-bold text-[var(--menu-heading)]">Pay for your order</h1>
+  <p class="mb-4 text-[var(--menu-muted)]">Order <strong>{{ order.order_number }}</strong> — Total: <strong class="text-[var(--menu-accent)]">{{ order.total }}</strong></p>
+  <form method="post" action="{% url 'menu:menu_pay' order.id %}" class="space-y-5">
+    {% csrf_token %}
+    <div>
+      <label class="mb-3 block text-sm font-semibold text-[var(--menu-heading)]">Choose payment method</label>
+      <div class="space-y-3">
+        {% for value, label, desc in payment_methods %}
+        <label class="flex cursor-pointer items-start gap-4 rounded-xl border-2 border-[var(--menu-border)] bg-[var(--menu-bg)] p-4 transition hover:border-[var(--menu-accent)] hover:bg-[var(--menu-card-hover)] has-[:checked]:border-[var(--menu-accent)] has-[:checked]:bg-[var(--menu-accent)]/10">
+          <input type="radio" name="payment_method" value="{{ value }}" class="mt-1 h-4 w-4 accent-[var(--menu-accent)]" {% if forloop.first %}checked{% endif %}>
+          <div>
+            <span class="font-semibold text-[var(--menu-heading)]">{{ label }}</span>
+            <p class="mt-1 text-sm text-[var(--menu-muted)]">{{ desc }}</p>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div>
+      <label for="payment_reference" class="block text-sm font-medium text-[var(--menu-heading)]">Reference (optional)</label>
+      <input type="text" id="payment_reference" name="payment_reference" placeholder="e.g. M-Pesa code, last 4 digits of card" maxlength="100" class="mt-1 w-full rounded-xl border border-[var(--menu-border)] bg-[var(--menu-bg)] px-4 py-3 text-[var(--menu-heading)] placeholder-[var(--menu-muted)] focus:border-[var(--menu-accent)] focus:ring-2 focus:ring-[var(--menu-accent)]/30">
+    </div>
+    <div class="flex flex-wrap gap-3 pt-2">
+      <button type="submit" class="rounded-xl bg-[var(--menu-accent)] px-6 py-3 font-bold text-white shadow-lg transition hover:opacity-95 focus:ring-2 focus:ring-[var(--menu-accent)] focus:ring-offset-2">Pay {{ order.total }}</button>
+      <a href="{% url 'menu:menu_confirm' order.id %}" class="rounded-xl border border-[var(--menu-border)] px-4 py-3 font-medium text-[var(--menu-heading)] hover:bg-[var(--menu-card-hover)]">Back to order</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

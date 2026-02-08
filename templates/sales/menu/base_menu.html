@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Menu{% endblock %} | Restaurant & Bar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --menu-bg: #f0fff4;
+      --menu-card: #ffffff;
+      --menu-card-hover: #e8f5e9;
+      --menu-border: #2e7d32;
+      --menu-heading: #1b5e20;
+      --menu-muted: #558b2f;
+      --menu-accent: #006400;
+      --menu-accent-hover: #004d00;
+      --menu-red: #b22222;
+      --menu-gold: #daa520;
+      --menu-success: #2e7d32;
+    }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full antialiased" style="background: var(--menu-bg); color: var(--menu-heading);">
+  <header class="sticky top-0 z-40 border-b shadow-sm backdrop-blur" style="border-color: var(--menu-border); background: rgba(255,255,255,0.96);">
+    <div class="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+      <a href="{% url 'menu:menu' %}" class="text-lg font-bold hover:opacity-90" style="color: var(--menu-heading);">{{ restaurant.name|default:"Restaurant & Bar" }}</a>
+      <a href="{% url 'menu:menu_cart' %}" class="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-95" style="background: var(--menu-accent);">
+        <span>Cart</span>
+        {% if cart_count %}<span class="rounded-full bg-white/25 px-2 py-0.5 text-xs">{{ cart_count }}</span>{% endif %}
+      </a>
+    </div>
+  </header>
+  <main class="mx-auto max-w-4xl px-4 py-6">
+    {% if messages %}
+    <ul class="mb-4 space-y-2">
+      {% for message in messages %}
+      <li class="rounded-xl border px-4 py-3 text-sm font-medium" style="border-color: var(--menu-border); background: var(--menu-card); color: var(--menu-muted);">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

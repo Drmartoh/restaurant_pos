@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete variant{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-2xl border border-red-200 bg-red-50/50 p-6 shadow-xl">
+  <h1 class="text-xl font-bold text-stone-800">Delete variant?</h1>
+  <p class="mt-2 text-stone-600">“<strong>{{ variant.product.name }}{% if variant.name %} – {{ variant.name }}{% endif %}</strong>” (SKU: {{ variant.sku }}) will be permanently deleted.</p>
+  <form method="post" class="mt-6 flex gap-3">
+    {% csrf_token %}
+    <button type="submit" class="rounded-xl bg-red-600 px-4 py-2.5 font-semibold text-white transition hover:bg-red-700">Delete</button>
+    <a href="{% url 'products:detail' variant.product_id %}" class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 font-semibold text-stone-700 transition hover:bg-stone-50">Cancel</a>
+  </form>
+</div>
+{% endblock %}

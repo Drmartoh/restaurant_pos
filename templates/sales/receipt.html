@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt {{ sale.receipt_number }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>window.onload = function() { window.print(); }</script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; max-width: 320px; margin: 1.5rem auto; padding: 1rem; color: #1c1917; }
+    .receipt-header { text-align: center; border-bottom: 2px dashed #d6d3d1; padding-bottom: 0.75rem; margin-bottom: 0.75rem; }
+    .receipt-header h1 { font-size: 1.25rem; font-weight: 700; margin: 0; }
+    .receipt-header .number { font-weight: 600; font-size: 1rem; }
+    .line { border-bottom: 1px dashed #e7e5e4; padding: 0.35rem 0; display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.875rem; }
+    .line .qty { color: #78716c; }
+    .total-row { font-weight: 700; font-size: 1rem; margin-top: 0.5rem; border-top: 2px solid #1c1917; padding-top: 0.5rem; }
+    .thanks { text-align: center; margin-top: 1.25rem; font-weight: 600; color: #44403c; }
+    .back-link { display: block; text-align: center; margin-top: 1rem; padding: 0.5rem; color: #059669; font-weight: 600; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .no-print { margin-top: 1rem; text-align: center; }
+    .no-print form { display: inline; }
+    @media print { body { margin: 0; } .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="receipt-header">
+    {% if restaurant.logo %}<img src="{{ restaurant.logo.url }}" alt="{{ restaurant.name }}" style="max-height: 48px; margin-bottom: 0.5rem;">{% endif %}
+    <h1>{{ restaurant.name|default:"RECEIPT" }}</h1>
+    {% if restaurant.phone %}<p style="font-size: 0.875rem;">{{ restaurant.phone }}</p>{% endif %}
+    {% if restaurant.address %}<p style="font-size: 0.75rem; color: #78716c;">{{ restaurant.address }}</p>{% endif %}
+    <p class="number">{{ sale.receipt_number }}</p>
+    <p style="font-size: 0.875rem; color: #78716c;">{{ sale.completed_at|date:"d/m/Y H:i" }}</p>
+  </div>
+  {% load core_extras %}
+  {% for item in sale.items.all %}
+  <div class="line">
+    <span>{{ item.variant.product.name }}{% if item.variant.name %} {{ item.variant.name }}{% endif %} <span class="qty">× {{ item.quantity }}</span></span>
+    <span>{{ item.line_total|currency_kes }}</span>
+  </div>
+  {% endfor %}
+  <div class="line"><span>Subtotal</span><span>{{ sale.subtotal|currency_kes }}</span></div>
+  {% if sale.discount_amount %}<div class="line"><span>Discount</span><span>-{{ sale.discount_amount|currency_kes }}</span></div>{% endif %}
+  {% if sale.tax_amount %}<div class="line"><span>Tax</span><span>{{ sale.tax_amount|currency_kes }}</span></div>{% endif %}
+  <div class="line total-row"><span>TOTAL</span><span>{{ sale.total|currency_kes }}</span></div>
+  <div class="line"><span>Payment</span><span>{{ sale.get_payment_method_display }}</span></div>
+  {% if sale.payment_reference %}<div class="line"><span>Ref</span><span>{{ sale.payment_reference }}</span></div>{% endif %}
+  <p class="thanks">{{ restaurant.tagline|default:"Thank you for your purchase" }}</p>
+  <div class="no-print">
+    {% if user.is_authenticated and user.is_admin and sale.status == 'completed' %}
+    <form method="post" action="{% url 'sales:void' sale.id %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" onclick="return confirm('Void this sale? Stock will be restored.');" style="margin: 0.25rem; padding: 0.5rem 1rem; background: #fecaca; color: #b91c1c; font-weight: 600; border: none; border-radius: 0.5rem; cursor: pointer;">Void sale</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'sales:pos' %}" class="back-link">← Back to POS</a>
+    <a href="{% url 'sales:list' %}" class="back-link" style="display: inline-block; margin-left: 0.5rem;">Sales history</a>
+  </div>
+</body>
+</html>

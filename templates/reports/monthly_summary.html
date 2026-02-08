@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Monthly summary{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Monthly summary</h1>
+    <p class="mt-1 text-sm text-muted">{{ year }}/{{ month }} · Total: <strong style="color: var(--pos-accent);">{{ total }}</strong> ({{ count }} sales)</p>
+  </div>
+  <form class="flex gap-2" method="get">
+    <input type="number" name="year" value="{{ year }}" min="2020" max="2030" class="app-input w-20 rounded-xl border-2 px-3 py-2 text-center text-sm">
+    <input type="number" name="month" value="{{ month }}" min="1" max="12" class="app-input w-16 rounded-xl border-2 px-3 py-2 text-center text-sm">
+    <button type="submit" class="rounded-xl px-4 py-2 font-semibold text-white transition hover:opacity-95" style="background: var(--pos-accent);">View</button>
+  </form>
+</div>
+<div class="app-card overflow-hidden rounded-2xl border-2 shadow-xl" style="border-color: var(--pos-border);">
+  <div class="overflow-x-auto">
+    <table class="app-table min-w-full">
+      <thead style="background: var(--pos-input-bg);">
+        <tr class="border-b" style="border-color: var(--pos-border);">
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Payment method</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Count</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Total</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y" style="border-color: var(--pos-border);">
+        {% for row in by_payment %}
+        <tr class="transition">
+          <td class="whitespace-nowrap px-4 py-3 font-medium" style="color: var(--pos-text);">{{ row.payment_label }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right" style="color: var(--pos-text-muted);">{{ row.count }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right font-semibold" style="color: var(--pos-accent);">{{ row.total }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" class="px-4 py-12 text-center text-muted">No data for this month.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="mt-4">
+  <a href="{% url 'reports:dashboard' %}" class="inline-flex items-center rounded-lg border-2 px-4 py-2 text-sm font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">← Reports</a>
+</div>
+{% endblock %}

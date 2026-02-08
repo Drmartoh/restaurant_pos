@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete menu item{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <div class="rounded-2xl border bg-white p-6 shadow-xl" style="border-color: var(--pos-border);">
+    <h1 class="text-xl font-bold" style="color: var(--pos-heading);">Delete menu item?</h1>
+    <p class="mt-2 text-slate-600">“{{ item.name }}” will be removed from the quick menu. The linked product will also be deleted.</p>
+    <form method="post" class="mt-6 flex gap-3">
+      {% csrf_token %}
+      <button type="submit" class="rounded-xl bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700">Delete</button>
+      <a href="{% url 'core:menu_item_list' %}" class="rounded-xl border px-4 py-2 font-semibold hover:bg-slate-50" style="border-color: var(--pos-border); color: var(--pos-heading);">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

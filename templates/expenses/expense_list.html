@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-stone-800">Expenses</h1>
+    <a href="{% url 'expenses:add' %}" class="rounded-xl bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700">Add expense</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead>
+        <tr class="border-b border-stone-200 text-stone-500">
+          <th class="pb-2 font-medium">Date</th>
+          <th class="pb-2 font-medium">Category</th>
+          <th class="pb-2 font-medium">Amount</th>
+          <th class="pb-2 font-medium">Description</th>
+          <th class="pb-2 font-medium">Recorded by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in expenses %}
+        <tr class="border-b border-stone-100">
+          <td class="py-3">{{ e.date|date:"d M Y" }}</td>
+          <td class="py-3 font-medium">{{ e.category }}</td>
+          <td class="py-3">{{ e.amount }}</td>
+          <td class="py-3 text-stone-600">{{ e.description|truncatewords:10|default:"—" }}</td>
+          <td class="py-3 text-stone-500">{{ e.recorded_by.get_full_name|default:e.recorded_by.username|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="py-8 text-center text-stone-500">No expenses recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

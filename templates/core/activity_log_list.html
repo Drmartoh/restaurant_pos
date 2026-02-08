@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}Activity logs{% endblock %}
+{% block content %}
+<div class="app-card rounded-2xl border-2 p-4 shadow-xl sm:p-6" style="border-color: var(--pos-border);">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Activity logs</h1>
+    <form method="get" class="flex gap-2">
+      <select name="action" class="app-input rounded-xl border-2 px-3 py-2 text-sm">
+        <option value="">All actions</option>
+        {% for a in actions %}<option value="{{ a }}" {% if action_filter == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="rounded-xl px-4 py-2 text-sm font-medium text-white" style="background: var(--pos-accent);">Filter</button>
+    </form>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead>
+        <tr class="border-b text-slate-500" style="border-color: var(--pos-border);">
+          <th class="pb-2 font-medium">Time</th>
+          <th class="pb-2 font-medium">Action</th>
+          <th class="pb-2 font-medium">User</th>
+          <th class="pb-2 font-medium">Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr class="border-b" style="border-color: var(--pos-border);">
+          <td class="py-3" style="color: var(--pos-text-muted);">{{ log.created_at|date:"d M Y H:i:s" }}</td>
+          <td class="py-3 font-medium">{{ log.action }}</td>
+          <td class="py-3">{{ log.user.get_full_name|default:log.user.username|default:"—" }}</td>
+          <td class="py-3">{{ log.message }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="py-8 text-center text-muted">No logs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

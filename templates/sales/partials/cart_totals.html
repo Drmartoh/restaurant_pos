@@ -1,0 +1,8 @@
+{% if sale.items.exists %}
+<div class="mt-3 space-y-1.5 border-t pt-3 text-sm" style="border-color: var(--pos-border);">
+  <div class="flex justify-between" style="color: var(--pos-text-muted);"><span>Subtotal</span><span style="color: var(--pos-text);">{{ sale.subtotal }}</span></div>
+  {% if sale.discount_amount %}<div class="flex justify-between" style="color: var(--pos-accent);"><span>Discount</span><span>-{{ sale.discount_amount }}</span></div>{% endif %}
+  {% if sale.tax_amount %}<div class="flex justify-between" style="color: var(--pos-text-muted);"><span>Tax</span><span style="color: var(--pos-text);">{{ sale.tax_amount }}</span></div>{% endif %}
+  <div class="flex justify-between border-t pt-2 text-base font-bold" style="border-color: var(--pos-border); color: var(--pos-heading);"><span>Total</span><span style="color: var(--pos-accent);">{{ sale.total }}</span></div>
+</div>
+{% endif %}

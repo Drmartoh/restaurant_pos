@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-stone-800">{{ variant.product.name }}{% if variant.name %} – {{ variant.name }}{% endif %}</h1>
+    <p class="mt-1 text-sm text-stone-500">SKU: {{ variant.sku }} · Current balance: <strong class="text-emerald-700">{{ balance }}</strong></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'inventory:stock_in_variant' variant.id %}" class="inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">Add stock</a>
+    <a href="{% url 'inventory:stock_out_variant' variant.id %}" class="inline-flex rounded-xl bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-200">Record out</a>
+    <a href="{% url 'inventory:stock_adjust_variant' variant.id %}" class="inline-flex rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-50">Adjust</a>
+    <a href="{% url 'products:detail' variant.product_id %}" class="inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-50">← Product</a>
+  </div>
+</div>
+<div class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xl shadow-stone-200/30">
+  <h2 class="border-b border-stone-200 bg-stone-50 px-4 py-3 text-sm font-bold uppercase tracking-wider text-stone-600">Recent transactions</h2>
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-stone-200">
+      <thead class="bg-stone-50">
+        <tr>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-600">Date</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-600">Type</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-600">Source</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-stone-600">Qty</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-stone-600">Balance after</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100 bg-white">
+        {% for t in transactions %}
+        <tr class="transition hover:bg-stone-50/80">
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-stone-600">{{ t.created_at|date:"d/m/Y H:i" }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm font-medium text-stone-800">{{ t.get_transaction_type_display }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-sm text-stone-600">{{ t.get_source_display }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right font-medium text-stone-800">{{ t.quantity }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right font-semibold text-emerald-700">{{ t.balance_after }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="px-4 py-12 text-center text-stone-500">No transactions yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Restaurant settings{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Restaurant settings</h1>
+    <p class="mt-1 text-sm text-muted">These details appear on receipts and invoices.</p>
+  </div>
+  <div class="app-card rounded-2xl border-2 p-6 shadow-xl" style="border-color: var(--pos-border);">
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="name" class="block text-sm font-semibold" style="color: var(--pos-heading);">Restaurant name</label>
+        <input type="text" id="name" name="name" value="{{ restaurant.name }}" required class="app-input mt-1 w-full rounded-xl border-2 px-4 py-2">
+      </div>
+      <div>
+        <label for="phone" class="block text-sm font-semibold" style="color: var(--pos-heading);">Phone number</label>
+        <input type="text" id="phone" name="phone" value="{{ restaurant.phone }}" class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">
+      </div>
+      <div>
+        <label for="email" class="block text-sm font-semibold" style="color: var(--pos-heading);">Email</label>
+        <input type="email" id="email" name="email" value="{{ restaurant.email }}" class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">
+      </div>
+      <div>
+        <label for="address" class="block text-sm font-semibold" style="color: var(--pos-heading);">Address</label>
+        <textarea id="address" name="address" rows="2" class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">{{ restaurant.address }}</textarea>
+      </div>
+      <div>
+        <label for="tagline" class="block text-sm font-semibold" style="color: var(--pos-heading);">Tagline</label>
+        <input type="text" id="tagline" name="tagline" value="{{ restaurant.tagline }}" class="mt-1 w-full rounded-xl border px-4 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20" style="border-color: var(--pos-border);">
+      </div>
+      <div>
+        <label for="logo" class="block text-sm font-semibold" style="color: var(--pos-heading);">Logo</label>
+        {% if restaurant.logo %}<p class="mt-1 text-sm text-slate-500">Current: <img src="{{ restaurant.logo.url }}" alt="Logo" class="inline h-12 object-contain"></p>{% endif %}
+        <input type="file" id="logo" name="logo" accept="image/*" class="mt-1 w-full rounded-xl border px-4 py-2" style="border-color: var(--pos-border);">
+      </div>
+      <div class="flex gap-3 pt-4">
+        <button type="submit" class="rounded-xl px-6 py-2.5 font-semibold text-white shadow-lg hover:opacity-95" style="background: var(--pos-accent);">Save</button>
+        <a href="{% url 'sales:pos' %}" class="rounded-xl border px-4 py-2.5 font-semibold hover:bg-slate-50" style="border-color: var(--pos-border); color: var(--pos-heading);">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

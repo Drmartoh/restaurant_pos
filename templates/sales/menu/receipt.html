@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt – {{ order.order_number }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white p-4 text-stone-800 print:p-6">
+  <div class="mx-auto max-w-sm">
+    {% load core_extras %}
+    {% if restaurant.logo %}<img src="{{ restaurant.logo.url }}" alt="{{ restaurant.name }}" class="mx-auto mb-2 h-12 object-contain">{% endif %}
+    <h1 class="text-xl font-bold">{{ restaurant.name|default:"Restaurant & Bar" }}</h1>
+    {% if restaurant.phone %}<p class="text-sm text-stone-500">{{ restaurant.phone }}</p>{% endif %}
+    <p class="text-sm text-stone-500">Order receipt</p>
+    <hr class="my-4 border-stone-200">
+    <p><strong>Order:</strong> {{ order.order_number }}</p>
+    <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+    {% if order.table_number %}<p><strong>Table:</strong> {{ order.table_number }}</p>{% endif %}
+    <p><strong>Date:</strong> {{ order.created_at|date:"d M Y H:i" }}</p>
+    <hr class="my-4 border-stone-200">
+    <ul class="space-y-2">
+      {% for item in order.items.all %}
+      <li>{{ item.variant }} × {{ item.quantity }} — {{ item.line_total|currency_kes }}</li>
+      {% endfor %}
+    </ul>
+    <hr class="my-4 border-stone-200">
+    <p class="text-right font-bold">Total: {{ order.total|currency_kes }}</p>
+    <p class="mt-4 text-sm text-stone-500">Estimated time: {{ order.tat_expected_minutes }} min. Served by: {% if order.waiter %}{{ order.waiter.get_full_name|default:order.waiter.username }}{% else %}—{% endif %}</p>
+    <p class="mt-8 text-center text-xs text-stone-400">{{ restaurant.tagline|default:"Thank you!" }}</p>
+  </div>
+  <script>
+    (function() {
+      if (window.matchMedia('print').matches || /print/i.test(window.location.search)) return;
+      window.onload = function() { window.print(); };
+    })();
+  </script>
+</body>
+</html>

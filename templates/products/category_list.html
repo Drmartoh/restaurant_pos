@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-bold text-stone-800">Categories</h1>
+    <p class="mt-1 text-sm text-stone-500">Manage product categories</p>
+  </div>
+  <a href="{% url 'products:category_create' %}" class="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700">Add category</a>
+</div>
+<div class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xl shadow-stone-200/30">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-stone-200">
+      <thead class="bg-stone-50">
+        <tr>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-600">Name</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-stone-600">Description</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-stone-600">Order</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-stone-600">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100 bg-white">
+        {% for cat in categories %}
+        <tr class="transition hover:bg-stone-50/80">
+          <td class="whitespace-nowrap px-4 py-3 font-medium text-stone-800">{{ cat.name }}</td>
+          <td class="max-w-xs truncate px-4 py-3 text-sm text-stone-600">{{ cat.description|default:"—" }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right text-stone-600">{{ cat.order }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right">
+            <a href="{% url 'products:category_edit' cat.pk %}" class="mr-2 inline-flex rounded-lg bg-stone-100 px-2.5 py-1 text-sm font-semibold text-stone-700 transition hover:bg-stone-200">Edit</a>
+            <a href="{% url 'products:category_delete' cat.pk %}" class="inline-flex rounded-lg bg-red-100 px-2.5 py-1 text-sm font-semibold text-red-700 transition hover:bg-red-200">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="px-4 py-12 text-center text-stone-500">No categories yet. Add one above.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="mt-4">
+  <a href="{% url 'products:list' %}" class="inline-flex items-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-50">← Products</a>
+</div>
+{% endblock %}

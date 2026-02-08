@@ -1,0 +1,2 @@
+# Keeps static/ in git so STATICFILES_DIRS works when cloned (e.g. PythonAnywhere).
+# Add project-level static files here if needed; app uses Tailwind CDN.

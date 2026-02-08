@@ -1,0 +1,207 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>{% block title %}POS{% endblock %} | Restaurant & Bar POS</title>
+  <script>
+    (function() {
+      var theme = localStorage.getItem('pos-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10/dist/ext/ws.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {} },
+      corePlugins: { preflight: true },
+      darkMode: ['selector', '[data-theme="dark"]']
+    };
+  </script>
+  <style>
+    :root, [data-theme="light"] {
+      --pos-bg: #ecfeff;
+      --pos-card: #ffffff;
+      --pos-border: #a5f3fc;
+      --pos-heading: #0e7490;
+      --pos-muted: #22d3ee;
+      --pos-accent: #0891b2;
+      --pos-accent-bright: #06b6d4;
+      --pos-header: #0e7490;
+      --pos-header-hover: #06b6d4;
+      --pos-success: #059669;
+      --pos-text: #0f172a;
+      --pos-text-muted: #475569;
+      --pos-input-bg: #f0fdfa;
+      --pos-danger: #dc2626;
+      --pos-danger-hover: #b91c1c;
+    }
+    [data-theme="dark"] {
+      --pos-bg: #0f172a;
+      --pos-card: #1e293b;
+      --pos-border: #334155;
+      --pos-heading: #e2e8f0;
+      --pos-muted: #64748b;
+      --pos-accent: #22d3ee;
+      --pos-accent-bright: #67e8f9;
+      --pos-header: #0f172a;
+      --pos-header-hover: #22d3ee;
+      --pos-success: #34d399;
+      --pos-text: #f1f5f9;
+      --pos-text-muted: #94a3b8;
+      --pos-input-bg: #1e293b;
+      --pos-danger: #f87171;
+      --pos-danger-hover: #fca5a5;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--pos-bg);
+      color: var(--pos-text);
+    }
+    .theme-toggle {
+      appearance: none;
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: inherit;
+      border-radius: 9999px;
+      width: 2.25rem;
+      height: 2.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .theme-toggle:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
+    .theme-toggle:focus { outline: 2px solid rgba(255,255,255,0.5); outline-offset: 2px; }
+    .app-card {
+      background: var(--pos-card);
+      color: var(--pos-text);
+      border-color: var(--pos-border);
+    }
+    .app-card .text-muted { color: var(--pos-text-muted); }
+    .app-input {
+      background: var(--pos-input-bg);
+      border-color: var(--pos-border);
+      color: var(--pos-text);
+    }
+    .app-input::placeholder { color: var(--pos-text-muted); opacity: 0.8; }
+    .app-input:focus { outline: none; border-color: var(--pos-accent); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2); }
+    [data-theme="dark"] .app-input:focus { box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.3); }
+    .app-table th { color: var(--pos-text-muted); border-color: var(--pos-border); }
+    .app-table td { color: var(--pos-text); border-color: var(--pos-border); }
+    .app-table tbody tr:hover { background: var(--pos-input-bg); }
+    .app-link { color: var(--pos-accent); }
+    .app-link:hover { opacity: 0.9; text-decoration: underline; }
+    .text-muted { color: var(--pos-text-muted); }
+    .app-card input:not([type="checkbox"]):not([type="radio"]), .app-card select, .app-card textarea {
+      background: var(--pos-input-bg);
+      border-color: var(--pos-border);
+      color: var(--pos-text);
+    }
+    .app-card input:focus, .app-card select:focus, .app-card textarea:focus {
+      outline: none; border-color: var(--pos-accent);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full antialiased">
+  {% if user.is_authenticated %}
+  <header class="sticky top-0 z-50 border-b shadow-lg text-white" style="border-color: rgba(255,255,255,0.12); background: var(--pos-header);">
+    <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-6">
+      <div class="flex items-center gap-1 sm:gap-3">
+        {% if user.is_waiter %}
+        <a href="{% url 'core:waiter_portal' %}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-base font-semibold transition hover:opacity-90">
+          <span class="text-xl">📊</span>
+          <span class="hidden sm:inline">My Portal</span>
+        </a>
+        <nav class="flex items-center gap-0.5 sm:gap-1">
+          <a href="{% url 'core:waiter_portal' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Dashboard</a>
+        </nav>
+        {% else %}
+        <a href="{% url 'sales:pos' %}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-base font-semibold transition hover:opacity-90">
+          <span class="text-xl">🛒</span>
+          <span class="hidden sm:inline">POS</span>
+        </a>
+        <nav class="flex items-center gap-0.5 sm:gap-1">
+          <a href="{% url 'sales:order_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Orders</a>
+          <a href="{% url 'sales:list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Sales</a>
+          <a href="{% url 'products:list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Products</a>
+          <a href="{% url 'inventory:dashboard' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Inventory</a>
+          <a href="{% url 'reports:dashboard' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Reports</a>
+          {% if user.is_admin %}
+          <a href="{% url 'expenses:list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Expenses</a>
+          <a href="{% url 'core:menu_item_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Quick Menu</a>
+          <a href="{% url 'core:restaurant_settings' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Settings</a>
+          <a href="{% url 'core:activity_log_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Logs</a>
+          <a href="{% url 'accounts:user_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Users</a>
+          {% endif %}
+        </nav>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-2">
+        {% if user.is_admin %}
+        <a href="{% url 'core:notification_list' %}" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30" title="Notifications" aria-label="Notifications">
+          <span class="text-lg">🔔</span>
+          {% if admin_unread_notifications %}
+          <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white" style="background: var(--pos-danger);">{{ admin_unread_notifications }}</span>
+          {% endif %}
+        </a>
+        {% endif %}
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <span id="theme-icon-light" aria-hidden="true">🌙</span>
+          <span id="theme-icon-dark" aria-hidden="true" class="hidden">☀️</span>
+        </button>
+        <span class="hidden max-w-[120px] truncate rounded-lg bg-white/20 px-2 py-1.5 text-xs font-medium sm:block" title="{{ user.get_full_name|default:user.username }}">{{ user.get_full_name|default:user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+  <main class="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8">
+    {% if messages %}
+    <ul class="mb-6 space-y-2">
+      {% for message in messages %}
+      <li class="rounded-xl border px-4 py-3 text-sm font-medium shadow-sm app-card">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    (function() {
+      var html = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var iconLight = document.getElementById('theme-icon-light');
+      var iconDark = document.getElementById('theme-icon-dark');
+      if (!btn) return;
+      function updateIcon() {
+        var isDark = html.getAttribute('data-theme') === 'dark';
+        if (iconLight) iconLight.classList.toggle('hidden', isDark);
+        if (iconDark) iconDark.classList.toggle('hidden', !isDark);
+      }
+      updateIcon();
+      btn.addEventListener('click', function() {
+        var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('pos-theme', next);
+        updateIcon();
+      });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Stock valuation{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Stock valuation</h1>
+    <p class="mt-1 text-sm text-muted">Total value: <strong style="color: var(--pos-accent);">{{ total_value }}</strong> (at cost)</p>
+  </div>
+  <a href="{% url 'reports:dashboard' %}" class="inline-flex items-center rounded-lg border-2 px-4 py-2 text-sm font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">← Reports</a>
+</div>
+<div class="app-card overflow-hidden rounded-2xl border-2 shadow-xl" style="border-color: var(--pos-border);">
+  <div class="overflow-x-auto">
+    <table class="app-table min-w-full">
+      <thead style="background: var(--pos-input-bg);">
+        <tr class="border-b" style="border-color: var(--pos-border);">
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Variant</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Balance</th>
+          <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color: var(--pos-text-muted);">Value</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y" style="border-color: var(--pos-border);">
+        {% for row in rows %}
+        <tr class="transition">
+          <td class="whitespace-nowrap px-4 py-3 font-medium" style="color: var(--pos-text);">{{ row.variant.product.name }}{% if row.variant.name %} – {{ row.variant.name }}{% endif %}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right" style="color: var(--pos-text-muted);">{{ row.balance }}</td>
+          <td class="whitespace-nowrap px-4 py-3 text-right font-semibold" style="color: var(--pos-accent);">{{ row.value }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" class="px-4 py-12 text-center text-muted">No stock with cost set.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
