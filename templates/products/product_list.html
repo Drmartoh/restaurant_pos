@@ -3,12 +3,16 @@
 {% block content %}
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
   <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Products</h1>
-  {% if user.is_admin %}
-  <div class="flex gap-2">
+  <div class="flex flex-wrap items-center gap-3">
+    <form method="get" class="flex gap-2">
+      <input type="search" name="q" value="{{ search_query }}" placeholder="Search by name or SKU..." class="app-input w-48 rounded-xl border-2 px-3 py-2 text-sm sm:w-56">
+      <button type="submit" class="rounded-xl px-4 py-2 text-sm font-semibold text-white" style="background: var(--pos-accent);">Search</button>
+    </form>
+    {% if user.is_admin %}
     <a href="{% url 'products:category_list' %}" class="inline-flex rounded-xl border-2 px-4 py-2.5 font-semibold transition hover:opacity-90" style="border-color: var(--pos-border); color: var(--pos-heading); background: var(--pos-card);">Categories</a>
     <a href="{% url 'products:create' %}" class="inline-flex rounded-xl px-4 py-2.5 font-semibold text-white shadow-lg transition hover:opacity-95" style="background: var(--pos-accent);">Add product</a>
+    {% endif %}
   </div>
-  {% endif %}
 </div>
 <div class="app-card overflow-hidden rounded-2xl border-2 shadow-xl" style="border-color: var(--pos-border);">
   <div class="overflow-x-auto">

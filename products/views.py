@@ -10,11 +10,17 @@ from .models import Category, Product, ProductVariant
 
 @login_required
 def product_list(request):
-    """List products. Admin sees all (including inactive); others see active only."""
+    """List products. Admin sees all (including inactive); others see active only. Optional search by name or SKU."""
+    from django.db.models import Q
     qs = Product.objects.select_related("category").prefetch_related("variants").order_by("name")
     if not request.user.is_admin:
         qs = qs.filter(is_active=True)
-    return render(request, "products/product_list.html", {"products": qs})
+    search = request.GET.get("q", "").strip()
+    if search:
+        qs = qs.filter(
+            Q(name__icontains=search) | Q(variants__sku__icontains=search) | Q(variants__barcode__icontains=search)
+        ).distinct()
+    return render(request, "products/product_list.html", {"products": qs, "search_query": search})
 
 
 @login_required

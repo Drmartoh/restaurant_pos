@@ -185,9 +185,29 @@ def receipt(request, sale_id):
 @login_required
 @permission_required("accounts.can_sell")
 def sale_list(request):
-    """Sales history (completed and void)."""
-    sales = Sale.objects.filter(status__in=(Sale.Status.COMPLETED, Sale.Status.VOID)).select_related("cashier").order_by("-created_at")[:100]
-    return render(request, "sales/sale_list.html", {"sales": sales})
+    """Sales history (completed and void). Optional date range filter."""
+    from datetime import datetime
+    qs = Sale.objects.filter(status__in=(Sale.Status.COMPLETED, Sale.Status.VOID)).select_related("cashier").order_by("-created_at")
+    from_date = request.GET.get("from_date", "").strip()
+    to_date = request.GET.get("to_date", "").strip()
+    if from_date:
+        try:
+            start = datetime.strptime(from_date, "%Y-%m-%d")
+            from django.utils import timezone
+            start = timezone.make_aware(start)
+            qs = qs.filter(completed_at__gte=start)
+        except ValueError:
+            pass
+    if to_date:
+        try:
+            end = datetime.strptime(to_date + " 23:59:59", "%Y-%m-%d %H:%M:%S")
+            from django.utils import timezone
+            end = timezone.make_aware(end)
+            qs = qs.filter(completed_at__lte=end)
+        except ValueError:
+            pass
+    sales = qs[:200]
+    return render(request, "sales/sale_list.html", {"sales": sales, "from_date": from_date, "to_date": to_date})
 
 
 @login_required

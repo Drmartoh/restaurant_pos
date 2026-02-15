@@ -6,6 +6,7 @@ Cashier: POS/sales, view products/inventory/reports only.
 import uuid
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.utils import timezone
 
 
 class UserManager(BaseUserManager):
@@ -44,6 +45,7 @@ class User(AbstractUser):
         default=Role.CASHIER,
     )
     settings = models.JSONField(default=dict, blank=True)
+    terms_accepted_at = models.DateTimeField(null=True, blank=True, help_text="When the user accepted terms of use.")
 
     objects = UserManager()
 

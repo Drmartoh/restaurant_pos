@@ -1,0 +1,13 @@
+How to save the proposal as PDF
+================================
+
+1. Open the file: PROPOSAL_Madam_Cherotich_Ritho_Technologies.html
+   (Double-click it, or open it in Chrome / Microsoft Edge.)
+
+2. Press Ctrl + P (or go to Menu → Print).
+
+3. Set "Destination" to "Save as PDF" (or "Microsoft Print to PDF").
+
+4. Click "Save" and choose where to save the PDF file.
+
+The proposal is already formatted for professional printing and PDF export.

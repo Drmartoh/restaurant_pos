@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Terms of Use{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="app-card rounded-2xl border-2 p-6 shadow-xl sm:p-8" style="border-color: var(--pos-border);">
+    <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Terms of Use</h1>
+    <p class="mt-2 text-sm text-muted">Please read and accept the terms below to continue using the system.</p>
+    <div class="mt-6 rounded-xl border-2 p-4 max-h-[50vh] overflow-y-auto" style="border-color: var(--pos-border); background: var(--pos-input-bg);">
+      <div class="whitespace-pre-wrap text-sm" style="color: var(--pos-text);">{{ terms_text }}</div>
+    </div>
+    <form method="post" action="{% url 'accounts:terms_accept' %}" class="mt-6">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <button type="submit" class="w-full rounded-xl px-4 py-3.5 font-bold text-white shadow-lg transition hover:opacity-95" style="background: var(--pos-accent);">I Agree — Continue</button>
+    </form>
+    <p class="mt-3 text-center text-xs text-muted">By clicking &quot;I Agree&quot; you confirm that you have read and accept the terms above.</p>
+  </div>
+</div>
+{% endblock %}

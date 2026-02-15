@@ -7,7 +7,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>{% block title %}POS{% endblock %} | Restaurant & Bar POS</title>
+  <title>{% block title %}POS{% endblock %} | {{ restaurant.name|default:"Restaurant & Bar POS" }}</title>
+  {% if restaurant.favicon %}<link rel="icon" href="{{ restaurant.favicon.url }}">{% endif %}
   <script>
     (function() {
       var theme = localStorage.getItem('pos-theme') || 'light';
@@ -112,46 +113,102 @@
       outline: none; border-color: var(--pos-accent);
       box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
     }
+    .side-panel {
+      transform: translateX(-100%);
+      transition: transform 0.25s ease, visibility 0.25s;
+      visibility: hidden;
+    }
+    .side-panel.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
+    @media (min-width: 1024px) {
+      .side-panel { width: 280px; }
+    }
+    .side-panel-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .side-panel-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-full antialiased">
+<body class="min-h-full antialiased" data-tour-completed="{% if user.settings.tour_completed %}1{% else %}0{% endif %}">
   {% if user.is_authenticated %}
-  <header class="sticky top-0 z-50 border-b shadow-lg text-white" style="border-color: rgba(255,255,255,0.12); background: var(--pos-header);">
-    <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-6">
-      <div class="flex items-center gap-1 sm:gap-3">
-        {% if user.is_waiter %}
-        <a href="{% url 'core:waiter_portal' %}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-base font-semibold transition hover:opacity-90">
-          <span class="text-xl">📊</span>
-          <span class="hidden sm:inline">My Portal</span>
-        </a>
-        <nav class="flex items-center gap-0.5 sm:gap-1">
-          <a href="{% url 'core:waiter_portal' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Dashboard</a>
-        </nav>
-        {% else %}
-        <a href="{% url 'sales:pos' %}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-base font-semibold transition hover:opacity-90">
-          <span class="text-xl">🛒</span>
-          <span class="hidden sm:inline">POS</span>
-        </a>
-        <nav class="flex items-center gap-0.5 sm:gap-1">
-          <a href="{% url 'sales:order_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Orders</a>
-          <a href="{% url 'sales:list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Sales</a>
-          <a href="{% url 'products:list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Products</a>
-          <a href="{% url 'inventory:dashboard' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Inventory</a>
-          <a href="{% url 'reports:dashboard' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Reports</a>
-          {% if user.is_admin %}
-          <a href="{% url 'expenses:list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Expenses</a>
-          <a href="{% url 'core:menu_item_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Quick Menu</a>
-          <a href="{% url 'core:restaurant_settings' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Settings</a>
-          <a href="{% url 'core:activity_log_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Logs</a>
-          <a href="{% url 'accounts:user_list' %}" class="rounded-lg px-3 py-2 text-sm font-medium text-white/90 transition hover:bg-white/20">Users</a>
-          {% endif %}
-        </nav>
-        {% endif %}
+  <div id="side-panel-backdrop" class="side-panel-backdrop fixed inset-0 z-40 bg-black/50 lg:bg-transparent" aria-hidden="true"></div>
+  <aside id="side-panel" class="side-panel fixed left-0 top-0 z-50 flex h-full w-[min(100vw-4rem,280px)] flex-col border-r shadow-xl" style="background: var(--pos-header); border-color: rgba(255,255,255,0.12);">
+    <div class="flex h-14 shrink-0 items-center justify-between border-b px-4" style="border-color: rgba(255,255,255,0.12);">
+      <a href="{% if user.is_waiter %}{% url 'core:waiter_portal' %}{% else %}{% url 'core:dashboard' %}{% endif %}" class="flex items-center gap-2 font-semibold text-white">
+        {% if restaurant.logo %}<img src="{{ restaurant.logo.url }}" alt="" class="h-8 w-8 object-contain">{% else %}<span class="text-xl">{% if user.is_waiter %}📊{% else %}🏠{% endif %}</span>{% endif %}
+        <span>{{ restaurant.name|default:"POS" }}</span>
+      </a>
+      <button type="button" id="side-panel-close" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/20" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="flex-1 overflow-y-auto py-4 px-3">
+      {% if user.is_waiter %}
+      <a href="{% url 'core:waiter_portal' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white transition hover:bg-white/15" data-tour="waiter-portal" data-hint-id="waiter-dashboard" data-hint="Dashboard: View your sales, progress and submit suggestions.">
+        <span class="text-lg">📊</span><span>My Portal</span>
+      </a>
+      {% else %}
+      <a href="{% url 'core:dashboard' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white transition hover:bg-white/15" data-tour="dashboard-link" data-hint-id="dashboard" data-hint="Dashboard: Quick overview of today's sales, recent orders and low stock.">
+        <span class="text-lg">🏠</span><span>Dashboard</span>
+      </a>
+      <a href="{% url 'sales:pos' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white transition hover:bg-white/15" data-tour="pos-link" data-hint-id="pos" data-hint="POS: Ring up sales, add items from products, apply discounts and complete with Cash, M-Pesa or Card.">
+        <span class="text-lg">🛒</span><span>POS</span>
+      </a>
+      <div class="my-2 border-t border-white/15"></div>
+      <a href="{% url 'sales:order_list' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="orders" data-hint="Orders: View and complete customer orders from the menu (dine-in, takeaway).">
+        <span class="text-lg">📋</span><span>Orders</span>
+      </a>
+      <a href="{% url 'sales:list' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="sales" data-hint="Sales: List of completed sales and receipts.">
+        <span class="text-lg">🧾</span><span>Sales</span>
+      </a>
+      <a href="{% url 'products:list' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="products" data-hint="Products: Manage products, variants, prices and categories.">
+        <span class="text-lg">📦</span><span>Products</span>
+      </a>
+      <a href="{% url 'inventory:dashboard' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="inventory" data-hint="Inventory: Add stock in, record stock out, adjust quantities and view low-stock alerts.">
+        <span class="text-lg">📊</span><span>Inventory</span>
+      </a>
+      <a href="{% url 'reports:dashboard' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="reports" data-hint="Reports: Daily sales, monthly summary, stock valuation and fast/slow moving items.">
+        <span class="text-lg">📈</span><span>Reports</span>
+      </a>
+      {% if user.is_admin %}
+      <div class="my-2 border-t border-white/15"></div>
+      <a href="{% url 'expenses:list' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="expenses" data-hint="Expenses: Record and track business expenses.">
+        <span class="text-lg">💰</span><span>Expenses</span>
+      </a>
+      <a href="{% url 'core:menu_item_list' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="quickmenu" data-hint="Quick Menu: Publish a customer-facing menu with photos and prices; customers can order from it.">
+        <span class="text-lg">📑</span><span>Quick Menu</span>
+      </a>
+      <a href="{% url 'core:restaurant_settings' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="settings" data-hint="Settings: Restaurant name, logo, favicon, phone, address and terms of use.">
+        <span class="text-lg">⚙️</span><span>Settings</span>
+      </a>
+      <a href="{% url 'core:activity_log_list' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="logs" data-hint="Logs: Activity log of who did what and when.">
+        <span class="text-lg">📜</span><span>Logs</span>
+      </a>
+      <a href="{% url 'accounts:user_list' %}" class="side-panel-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-white/90 transition hover:bg-white/15" data-hint-id="users" data-hint="Users: Add and manage staff (Admin, Cashier, Waiter) and their passwords.">
+        <span class="text-lg">👥</span><span>Users</span>
+      </a>
+      {% endif %}
+      {% endif %}
+    </nav>
+  </aside>
+  <header class="sticky top-0 z-30 border-b shadow-lg text-white" style="border-color: rgba(255,255,255,0.12); background: var(--pos-header);">
+    <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6">
+      <div class="flex items-center gap-2">
+        <button type="button" id="side-panel-open" class="flex h-10 w-10 items-center justify-center rounded-lg text-white transition hover:bg-white/20" aria-label="Open menu" title="Menu">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="truncate text-sm font-medium text-white/90 sm:hidden">Menu</span>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" id="start-tour-btn" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/90 transition hover:bg-white/20" title="Start guided tour">Help</button>
         {% if user.is_admin %}
-        <a href="{% url 'core:notification_list' %}" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30" title="Notifications" aria-label="Notifications">
+        <a href="{% url 'core:notification_list' %}" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30" title="Notifications" aria-label="Notifications" data-tour="notifications" data-hint-id="notifications" data-hint="Notifications: Alerts for sales, orders, logins and other activity in the system.">
           <span class="text-lg">🔔</span>
           {% if admin_unread_notifications %}
           <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white" style="background: var(--pos-danger);">{{ admin_unread_notifications }}</span>
@@ -202,6 +259,98 @@
       });
     })();
   </script>
+  {% if user.is_authenticated %}
+  <script>
+    (function() {
+      var panel = document.getElementById('side-panel');
+      var backdrop = document.getElementById('side-panel-backdrop');
+      var openBtn = document.getElementById('side-panel-open');
+      var closeBtn = document.getElementById('side-panel-close');
+      function openPanel() {
+        if (panel) panel.classList.add('open');
+        if (backdrop) backdrop.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closePanel() {
+        if (panel) panel.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      if (openBtn) openBtn.addEventListener('click', openPanel);
+      if (closeBtn) closeBtn.addEventListener('click', closePanel);
+      if (backdrop) backdrop.addEventListener('click', closePanel);
+      document.querySelectorAll('.side-panel-link').forEach(function(link) {
+        link.addEventListener('click', function() { closePanel(); });
+      });
+    })();
+  </script>
+  <div id="hint-overlay" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 p-4">
+    <div class="max-w-md rounded-2xl border-2 p-5 shadow-xl app-card" style="border-color: var(--pos-border);">
+      <p id="hint-text" class="text-sm"></p>
+      <button type="button" id="hint-got-it" class="mt-4 w-full rounded-xl px-4 py-2.5 font-semibold text-white" style="background: var(--pos-accent);">Got it</button>
+    </div>
+  </div>
+  <form id="tour-complete-form" method="post" action="{% url 'core:tour_complete' %}" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+  </form>
+  <script src="https://cdn.jsdelivr.net/npm/shepherd.js@11.2.0/dist/js/shepherd.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shepherd.js@11.2.0/dist/css/shepherd.css">
+  <script>
+    (function() {
+      var body = document.body;
+      var serverSaysCompleted = body.getAttribute('data-tour-completed') === '1';
+      var clientSaysCompleted = typeof localStorage !== 'undefined' && localStorage.getItem('pos_tour_completed') === '1';
+      var tourCompleted = serverSaysCompleted || clientSaysCompleted;
+      var startTourBtn = document.getElementById('start-tour-btn');
+
+      function runTour() {
+        var tour = new Shepherd.Tour({ useModalOverlay: true });
+        tour.addStep({ id: 'welcome', title: 'Welcome', text: 'This is your Restaurant POS. Use the links above to move between sections. You can replay this tour anytime from the Help button.', buttons: [{ text: 'Next', action: tour.next }] });
+        var dashboardEl = document.querySelector('[data-tour="dashboard-link"]');
+        if (dashboardEl) tour.addStep({ id: 'dashboard', title: 'Dashboard', text: dashboardEl.getAttribute('data-hint') || 'Quick overview of today\'s sales, recent orders and low stock.', attachTo: { element: dashboardEl, on: 'bottom' }, buttons: [{ text: 'Next', action: tour.next }] });
+        var posEl = document.querySelector('[data-tour="pos-link"]') || document.querySelector('[data-tour="waiter-portal"]');
+        if (posEl) tour.addStep({ id: 'pos', title: 'POS / Portal', text: posEl.getAttribute('data-hint') || 'Main area: ring up sales (POS) or view your waiter dashboard.', attachTo: { element: posEl, on: 'bottom' }, buttons: [{ text: 'Next', action: tour.next }] });
+        var ordersEl = document.querySelector('a[href*="/sales/orders"]') || document.querySelector('a[data-hint-id="orders"]');
+        if (ordersEl) tour.addStep({ id: 'orders', title: 'Orders', text: ordersEl.getAttribute('data-hint') || 'View and complete customer orders.', attachTo: { element: ordersEl, on: 'bottom' }, buttons: [{ text: 'Next', action: tour.next }] });
+        var reportsEl = document.querySelector('a[data-hint-id="reports"]');
+        if (reportsEl) tour.addStep({ id: 'reports', title: 'Reports', text: reportsEl.getAttribute('data-hint') || 'Sales and stock reports.', attachTo: { element: reportsEl, on: 'bottom' }, buttons: [{ text: 'Next', action: tour.next }] });
+        var notifEl = document.querySelector('[data-tour="notifications"]');
+        if (notifEl) tour.addStep({ id: 'notif', title: 'Notifications', text: notifEl.getAttribute('data-hint') || 'Alerts for activity in the system.', attachTo: { element: notifEl, on: 'left' }, buttons: [{ text: 'Next', action: tour.next }] });
+        tour.addStep({ id: 'done', title: 'You\'re all set', text: 'Click Help anytime to replay this tour. When you click a menu link for the first time, a short tip will explain what that section does.', buttons: [{ text: 'Finish', action: function() { if (typeof localStorage !== 'undefined') localStorage.setItem('pos_tour_completed', '1'); tour.complete(); var f = document.getElementById('tour-complete-form'); if (f) f.submit(); } }] });
+        tour.start();
+      }
+
+      if (!tourCompleted) runTour();
+      if (startTourBtn) startTourBtn.addEventListener('click', runTour);
+
+      var overlay = document.getElementById('hint-overlay');
+      var hintText = document.getElementById('hint-text');
+      var hintGotIt = document.getElementById('hint-got-it');
+      var pendingHint = { href: '', id: '' };
+      document.body.addEventListener('click', function(e) {
+        var a = e.target.closest('a[data-hint-id][data-hint]');
+        if (!a || !overlay) return;
+        var id = a.getAttribute('data-hint-id');
+        if (localStorage.getItem('pos_hint_' + id)) return;
+        e.preventDefault();
+        pendingHint.href = a.href;
+        pendingHint.id = id;
+        hintText.textContent = a.getAttribute('data-hint');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      });
+      if (hintGotIt) hintGotIt.addEventListener('click', function() {
+        if (pendingHint.id) localStorage.setItem('pos_hint_' + pendingHint.id, '1');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        if (pendingHint.href) window.location = pendingHint.href;
+        pendingHint.href = '';
+        pendingHint.id = '';
+      });
+    })();
+  </script>
+  {% endif %}
   {% block extra_js %}{% endblock %}
 </body>
 </html>

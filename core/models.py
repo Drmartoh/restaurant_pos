@@ -37,6 +37,8 @@ class RestaurantSettings(models.Model):
     address = models.TextField(blank=True)
     tagline = models.CharField(max_length=200, blank=True)
     logo = models.ImageField(upload_to="restaurant/", blank=True, null=True)
+    favicon = models.ImageField(upload_to="restaurant/", blank=True, null=True, help_text="Browser tab icon (e.g. .ico or .png).")
+    terms_of_use = models.TextField(blank=True, help_text="Terms of use text shown to users before first use. Leave blank for default.")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

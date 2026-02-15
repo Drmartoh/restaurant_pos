@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold" style="color: var(--pos-heading);">Dashboard</h1>
+  <p class="mt-1 text-sm text-muted">Quick overview of today and recent activity.</p>
+</div>
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <a href="{% url 'sales:pos' %}" class="app-card flex flex-col rounded-2xl border-2 p-5 shadow-lg transition hover:opacity-95" style="border-color: var(--pos-border);">
+    <span class="text-2xl">🛒</span>
+    <h2 class="mt-2 font-bold" style="color: var(--pos-heading);">Today's sales</h2>
+    <p class="mt-1 text-2xl font-bold" style="color: var(--pos-accent);">{{ today_total|currency_kes }}</p>
+    <p class="mt-0.5 text-sm text-muted">{{ today_count }} sale{{ today_count|pluralize }}</p>
+    <span class="mt-3 text-sm font-semibold app-link">Open POS →</span>
+  </a>
+  <a href="{% url 'sales:order_list' %}" class="app-card flex flex-col rounded-2xl border-2 p-5 shadow-lg transition hover:opacity-95" style="border-color: var(--pos-border);">
+    <span class="text-2xl">📋</span>
+    <h2 class="mt-2 font-bold" style="color: var(--pos-heading);">Orders</h2>
+    <p class="mt-1 text-sm text-muted">Recent customer orders</p>
+    <span class="mt-3 text-sm font-semibold app-link">View orders →</span>
+  </a>
+  <a href="{% url 'inventory:alerts' %}" class="app-card flex flex-col rounded-2xl border-2 p-5 shadow-lg transition hover:opacity-95" style="border-color: var(--pos-border);">
+    <span class="text-2xl">⚠️</span>
+    <h2 class="mt-2 font-bold" style="color: var(--pos-heading);">Low stock</h2>
+    <p class="mt-1 text-2xl font-bold" style="color: var(--pos-accent);">{{ low_stock_count }}</p>
+    <p class="mt-0.5 text-sm text-muted">item{{ low_stock_count|pluralize }} at or below minimum</p>
+    <span class="mt-3 text-sm font-semibold app-link">View alerts →</span>
+  </a>
+  <a href="{% url 'reports:dashboard' %}" class="app-card flex flex-col rounded-2xl border-2 p-5 shadow-lg transition hover:opacity-95" style="border-color: var(--pos-border);">
+    <span class="text-2xl">📊</span>
+    <h2 class="mt-2 font-bold" style="color: var(--pos-heading);">Reports</h2>
+    <p class="mt-1 text-sm text-muted">Daily, monthly, stock valuation</p>
+    <span class="mt-3 text-sm font-semibold app-link">View reports →</span>
+  </a>
+</div>
+<div class="mt-8">
+  <h2 class="mb-3 text-lg font-bold" style="color: var(--pos-heading);">Recent orders</h2>
+  <div class="app-card overflow-hidden rounded-2xl border-2 shadow-lg" style="border-color: var(--pos-border);">
+    <div class="overflow-x-auto">
+      <table class="app-table min-w-full">
+        <thead style="background: var(--pos-input-bg);">
+          <tr class="border-b" style="border-color: var(--pos-border);">
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase" style="color: var(--pos-text-muted);">Order</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase" style="color: var(--pos-text-muted);">Customer</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase" style="color: var(--pos-text-muted);">Total</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase" style="color: var(--pos-text-muted);">Status</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase" style="color: var(--pos-text-muted);">Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color: var(--pos-border);">
+          {% for order in recent_orders %}
+          <tr class="transition">
+            <td class="whitespace-nowrap px-4 py-3 font-medium">{{ order.order_number }}</td>
+            <td class="whitespace-nowrap px-4 py-3">{{ order.customer_name }}</td>
+            <td class="whitespace-nowrap px-4 py-3" style="color: var(--pos-accent);">{{ order.total|currency_kes }}</td>
+            <td class="whitespace-nowrap px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-medium" style="background: var(--pos-border); color: var(--pos-heading);">{{ order.get_status_display }}</span></td>
+            <td class="whitespace-nowrap px-4 py-3 text-sm text-muted">{{ order.created_at|date:"d M H:i" }}</td>
+            <td class="whitespace-nowrap px-4 py-3"><a href="{% url 'sales:order_detail' order.id %}" class="app-link text-sm font-semibold">View</a></td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-muted">No recent orders.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

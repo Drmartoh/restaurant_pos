@@ -1,9 +1,11 @@
 """Core views: restaurant settings (admin), activity logs (admin), waiter portal."""
+from datetime import datetime, timedelta
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
+from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.db.models import Sum, Count
 from django.db.models.functions import TruncDate, TruncMonth
 
@@ -37,6 +39,27 @@ def log_action(user, action, message, extra_data=None, link=""):
         )
 
 
+# ----- Dashboard (overview for staff) -----
+
+
+@login_required
+def dashboard(request):
+    """Quick overview: today's sales, recent orders, low stock count."""
+    from sales.models import Sale, Order
+    from inventory.services import get_low_stock_variants
+    today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    today_sales = Sale.objects.filter(status=Sale.Status.COMPLETED, completed_at__gte=today_start)
+    today_stats = today_sales.aggregate(total=Sum("total"), count=Count("id"))
+    recent_orders = Order.objects.all().select_related("waiter").order_by("-created_at")[:8]
+    low_stock = get_low_stock_variants()
+    return render(request, "core/dashboard.html", {
+        "today_total": today_stats["total"] or 0,
+        "today_count": today_stats["count"] or 0,
+        "recent_orders": recent_orders,
+        "low_stock_count": len(low_stock),
+    })
+
+
 # ----- Restaurant settings (Admin only) -----
 
 
@@ -51,8 +74,11 @@ def restaurant_settings(request):
         obj.email = request.POST.get("email", "").strip()
         obj.address = request.POST.get("address", "").strip()
         obj.tagline = request.POST.get("tagline", "").strip()
+        obj.terms_of_use = request.POST.get("terms_of_use", "").strip()
         if request.FILES.get("logo"):
             obj.logo = request.FILES["logo"]
+        if request.FILES.get("favicon"):
+            obj.favicon = request.FILES["favicon"]
         obj.save()
         log_action(request.user, "restaurant_updated", f"Updated restaurant settings: {obj.name}", link="/core/settings/restaurant/")
         messages.success(request, "Restaurant settings saved.")
@@ -103,6 +129,27 @@ def mark_all_notifications_read(request):
     """Mark all notifications as read for the current admin (Admin only)."""
     Notification.objects.filter(recipient=request.user).update(read=True)
     return redirect("core:notification_list")
+
+
+# ----- In-app tour (mark complete) -----
+
+
+@login_required
+def tour_complete(request):
+    """Mark the in-app tour as completed (POST), or redirect away if GET (avoids 405 when terms redirect here)."""
+    if request.method != "POST":
+        # GET e.g. after terms accept with next=/core/tour/complete/ — redirect to dashboard
+        if request.user.is_waiter:
+            return redirect(reverse("core:waiter_portal"))
+        return redirect(reverse("core:dashboard"))
+    current = getattr(request.user, "settings", None) or {}
+    request.user.settings = {**current, "tour_completed": True}
+    request.user.save(update_fields=["settings"])
+    next_url = request.POST.get("next", request.META.get("HTTP_REFERER", "/")) or "/"
+    # Never redirect to this same URL (would cause GET 405 or loop)
+    if next_url.rstrip("/") == reverse("core:tour_complete").rstrip("/"):
+        next_url = "/"
+    return redirect(next_url)
 
 
 # ----- Quick Menu items (Admin only) -----

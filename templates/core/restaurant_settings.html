@@ -31,8 +31,20 @@
       </div>
       <div>
         <label for="logo" class="block text-sm font-semibold" style="color: var(--pos-heading);">Logo</label>
-        {% if restaurant.logo %}<p class="mt-1 text-sm text-slate-500">Current: <img src="{{ restaurant.logo.url }}" alt="Logo" class="inline h-12 object-contain"></p>{% endif %}
-        <input type="file" id="logo" name="logo" accept="image/*" class="mt-1 w-full rounded-xl border px-4 py-2" style="border-color: var(--pos-border);">
+        <p class="mt-1 text-sm text-muted">Used on receipts and in the app header. Recommended: square image, PNG or JPG.</p>
+        {% if restaurant.logo %}<p class="mt-1 text-sm text-muted">Current: <img src="{{ restaurant.logo.url }}" alt="Logo" class="inline h-12 object-contain"></p>{% endif %}
+        <input type="file" id="logo" name="logo" accept="image/*" class="app-input mt-1 w-full rounded-xl border-2 px-4 py-2">
+      </div>
+      <div>
+        <label for="favicon" class="block text-sm font-semibold" style="color: var(--pos-heading);">Favicon</label>
+        <p class="mt-1 text-sm text-muted">Browser tab icon (.ico or .png, e.g. 32×32).</p>
+        {% if restaurant.favicon %}<p class="mt-1 text-sm text-muted">Current: <img src="{{ restaurant.favicon.url }}" alt="Favicon" class="inline h-6 w-6 object-contain"></p>{% endif %}
+        <input type="file" id="favicon" name="favicon" accept="image/x-icon,image/png,image/*" class="app-input mt-1 w-full rounded-xl border-2 px-4 py-2">
+      </div>
+      <div>
+        <label for="terms_of_use" class="block text-sm font-semibold" style="color: var(--pos-heading);">Terms of use</label>
+        <p class="mt-1 text-sm text-muted">Shown to users when they first log in; they must accept before using the system. Leave blank to use the default text.</p>
+        <textarea id="terms_of_use" name="terms_of_use" rows="8" class="app-input mt-1 w-full rounded-xl border-2 px-4 py-2 font-mono text-sm">{{ restaurant.terms_of_use }}</textarea>
       </div>
       <div class="flex gap-3 pt-4">
         <button type="submit" class="rounded-xl px-6 py-2.5 font-semibold text-white shadow-lg hover:opacity-95" style="background: var(--pos-accent);">Save</button>
