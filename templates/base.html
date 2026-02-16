@@ -134,10 +134,115 @@
       opacity: 1;
       pointer-events: auto;
     }
+    /* Animated background */
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .page-bg-gradient {
+      position: absolute;
+      inset: -50%;
+      background: linear-gradient(
+        135deg,
+        var(--pos-bg) 0%,
+        var(--pos-muted) 25%,
+        var(--pos-bg) 50%,
+        var(--pos-accent) 75%,
+        var(--pos-bg) 100%
+      );
+      background-size: 400% 400%;
+      animation: gradient-shift 18s ease infinite;
+      opacity: 0.4;
+    }
+    [data-theme="dark"] .page-bg-gradient {
+      opacity: 0.25;
+    }
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .page-bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      animation: orb-float 20s ease-in-out infinite;
+      opacity: 0.5;
+    }
+    [data-theme="dark"] .page-bg-orb {
+      opacity: 0.2;
+    }
+    .page-bg-orb-1 {
+      width:  min(80vw, 400px);
+      height: min(80vw, 400px);
+      background: var(--pos-accent);
+      top: -10%;
+      left: -5%;
+      animation-delay: 0s;
+      animation-duration: 22s;
+    }
+    .page-bg-orb-2 {
+      width:  min(60vw, 320px);
+      height: min(60vw, 320px);
+      background: var(--pos-muted);
+      top: 40%;
+      right: -10%;
+      animation-delay: -5s;
+      animation-duration: 25s;
+    }
+    .page-bg-orb-3 {
+      width:  min(50vw, 280px);
+      height: min(50vw, 280px);
+      background: var(--pos-accent-bright);
+      bottom: -15%;
+      left: 20%;
+      animation-delay: -10s;
+      animation-duration: 23s;
+    }
+    .page-bg-orb-4 {
+      width:  min(40vw, 200px);
+      height: min(40vw, 200px);
+      background: var(--pos-border);
+      top: 60%;
+      left: -5%;
+      animation-delay: -7s;
+      animation-duration: 19s;
+    }
+    .page-bg-orb-5 {
+      width:  min(45vw, 240px);
+      height: min(45vw, 240px);
+      background: var(--pos-success);
+      bottom: 10%;
+      right: 15%;
+      animation-delay: -12s;
+      animation-duration: 21s;
+    }
+    @keyframes orb-float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(5%, -8%) scale(1.08); }
+      50% { transform: translate(-6%, 4%) scale(0.95); }
+      75% { transform: translate(4%, 6%) scale(1.05); }
+    }
+    .page-content-wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="min-h-full antialiased" data-tour-completed="{% if user.settings.tour_completed %}1{% else %}0{% endif %}">
+  <div class="page-bg" aria-hidden="true">
+    <div class="page-bg-gradient"></div>
+    <div class="page-bg-orb page-bg-orb-1"></div>
+    <div class="page-bg-orb page-bg-orb-2"></div>
+    <div class="page-bg-orb page-bg-orb-3"></div>
+    <div class="page-bg-orb page-bg-orb-4"></div>
+    <div class="page-bg-orb page-bg-orb-5"></div>
+  </div>
+  <div class="page-content-wrap">
   {% if user.is_authenticated %}
   <div id="side-panel-backdrop" class="side-panel-backdrop fixed inset-0 z-40 bg-black/50 lg:bg-transparent" aria-hidden="true"></div>
   <aside id="side-panel" class="side-panel fixed left-0 top-0 z-50 flex h-full w-[min(100vw-4rem,280px)] flex-col border-r shadow-xl" style="background: var(--pos-header); border-color: rgba(255,255,255,0.12);">
@@ -352,5 +457,6 @@
   </script>
   {% endif %}
   {% block extra_js %}{% endblock %}
+  </div>
 </body>
 </html>
